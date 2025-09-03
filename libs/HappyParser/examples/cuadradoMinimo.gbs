@@ -1,0 +1,52 @@
+
+procedure DibujarCuadradoVacioMaximo(color)
+{
+
+	(b,n) := hallarDimensionMaximaDeCuadradoVacio()
+        if (b)                         -- si hay cuadrado vacío...
+	  { DibujarCuadrado(color,n) } -- ... dibujarlo
+
+}
+
+
+procedure DibujarCuadrado(color, tamanho)
+{
+
+   ...
+
+}
+
+function hallarDimensionMaximaDeCuadradoVacio()
+{-
+   OBJETIVO:
+     Busca cuadrado vacío más grande con origen en la celda actual
+     Retorna (b,n) donde b es falso si no existe tal cuadrado
+                   y b es verdadero si existe. Además, en este último
+		   caso retorna el tamanho n del cuadrado
+-}
+{
+
+   halle      := False
+   tamanho    := 1
+   maxTamanho := 0
+
+   while (cuadradoCabeEnTablero(tamanho))
+   {
+       if (cuadradoEstaVacio(tamanho))
+          { 
+	    maxTamanho := tamanho
+	    halle      := True   -- indica que al menos halle uno 
+	  }
+        
+       tamanho := tamanho + 1
+   }
+
+  return (halle,maxTamanho)
+}
+
+procedure Main()
+{
+
+    DibujarCuadradoVacioMaximo(Verde)
+
+}

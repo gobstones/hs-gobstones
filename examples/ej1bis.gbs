@@ -1,0 +1,9 @@
+procedure Main() 
+ { 
+   
+   Poner(Rojo);Poner(Rojo)
+   Poner(Verde)
+   Poner(Negro);Poner(Negro);Poner(Negro);Poner(Negro)   
+   Poner(Azul);Poner(Azul);Poner(Azul)   
+
+ }

@@ -1,0 +1,140 @@
+procedure PonerN(n,color) { repeatWith i in 1..n { Poner(color) } }
+
+procedure RecorrerCaminoJuntandoHonguitos()
+{- 
+   PROPOSITO:    Recorre un camino indicado con bolitas rojas
+                 y levanta todos los honguitos indicados con bolitas azules
+                 llevandolos al final del camino
+   PRECONDICION: Hay un camino simple marcado con bolitas rojas 
+                 Su inicio esta marcado con una bolita verde
+                 y su final, con dos bolitas verdes 
+   OBSERVACION: se estructura como un recorrido sobre los lugares del camino
+ -} 
+{
+    -- Iniciar Recorrido        
+	BuscarInicioDelCamino()
+
+    -- Procesar el primer elemento
+	cantHonguitos := nroHonguitos()
+    SacarHonguitos()
+    PonerMiguita()
+	
+        -- not finDelRecorrido
+ 	while (not finDelCamino() ) 
+        {
+         -- Pasar al siguiente
+         AvanzarEnElCamino()
+         -- Procesar otro elemento
+         cantHonguitos := cantHonguitos + nroHonguitos()
+         SacarHonguitos()
+         PonerMiguita()
+        }
+	-- FinalizarRecorrido()
+    PonerHonguitos(cantHonguitos)
+}
+
+function nroHonguitos() { return (nroBolitas(Azul)) }
+procedure PonerHonguitos(cant) { PonerN(cant, Azul) }
+procedure SacarHonguitos() { while (hayBolitas(Azul)) { Sacar(Azul) } }
+procedure PonerMiguita() { Poner(Negro) }
+function finDelCamino() { return (nroBolitas(Verde)==2) }
+
+procedure BuscarInicioDelCamino() 
+{- 
+   PROPOSITO:    Busca celda con una bolita verde
+   PRECONDICION: Hay un camino simple marcado con bolitas rojas
+                 Su inicio esta marcado con una bolita verde
+   OBSERVACION: se estructura como recorrido sobre las celdas del tablero
+-}
+{
+    -- Inicio Recorrido
+    IrAlOrigen()
+        -- not finRecorrido()
+    while (not nroBolitas(Verde)==1)
+	{  
+	  PasarASiguienteCelda() 
+    }
+}
+
+procedure PasarASiguienteCelda()
+{-
+    PROPOSITO: pasar a la siguiente celda
+    PRECONDICION: no esta en la esquina noreste
+-}
+{
+    if (puedeMover(Norte))
+     { Mover(Norte) }
+    else
+     { Mover(Este); IrAlExtemo(Sur) }	
+}
+      
+procedure AvanzarEnElCamino()
+{- 
+   PROPOSITO: Mueve el cabezal a la siguiente celda del camino. 
+              Es decir, a la celda lindante a la actual que tenga 
+              una bolita roja y ninguna negra 
+   PRECONDICION: Asume que esta en la mitad del recorrido de un camino valido
+-}
+{
+    direccionAMover := direccionDelCamino()
+    Mover (direccionAMover)
+}
+
+function direccionDelCamino()
+{- 
+   PROPOSITO: Calcula la direccion hacia la siguiente celda del camino. 
+              Es decir, a la celda lindante a la actual que tenga una 
+              bolita roja y ninguna negra.
+   PRECONDICION: Asume que esta en la mitad del recorrido de un camino valido
+-}
+{
+  repeatWith dir in minDir()..maxDir()
+    {	
+	  if (puedeMover (dir))
+	    {
+          Mover (dir) 
+	      if (hayBolitas (Rojo) && not (hayBolitas (Negro) ) ) 
+	        { direccionAMover:= dir }
+	      Mover (opuesto(dir))
+	    }
+    }	
+      -- Siempre existe porque se supone que hay un camino valido!
+  return (direccionAMover)
+}
+
+
+procedure CaminoEjemplo()
+{- 
+   PROPOSITO: Construye un camino de ejemplo
+-}
+{
+
+   IrAlOrigen()
+   VaciarTablero()
+   Poner (Verde); Poner (Rojo)
+   Mover (Norte); Poner (Rojo)
+   Mover (Norte); Poner (Rojo)
+   Mover (Norte); Poner (Rojo)
+   Mover (Este); Poner (Rojo)
+   Mover (Este); Poner (Rojo); PonerN(3,Azul)
+   Mover (Sur); Poner (Rojo)
+   Mover (Sur); Poner (Rojo)
+   Mover (Este); Poner (Rojo)
+   Mover (Este); Poner (Rojo)
+   Mover (Norte); Poner (Rojo); PonerN(1,Azul)
+   Mover (Norte); Poner (Rojo)
+   Mover (Norte); Poner (Rojo)
+   Mover (Norte); Poner (Rojo); PonerN(4,Azul)
+   Mover (Oeste); Poner (Rojo)
+   Mover (Oeste); Poner(Rojo)
+   Poner (Verde); Poner (Verde)
+
+}
+
+procedure Main ()
+
+{
+ CaminoEjemplo()
+ RecorrerCaminoJuntandoHonguitos()
+}
+

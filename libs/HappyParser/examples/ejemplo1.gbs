@@ -1,0 +1,20 @@
+
+
+
+procedure Ejemplo()
+{
+
+     Poner(Verde);
+     while (True)
+     {   Poner(Verde); };
+
+
+}
+
+
+procedure Main()
+{
+
+    Ejemplo();
+ --   return ();
+}

@@ -1,0 +1,69 @@
+procedure PonerN(n,color) { repeatWith i in 1..n { Poner(color) } }
+procedure CabezalAlTopeDeLaColumna() { IrAlExtremo(Norte) }
+procedure CabezalALaPrimeraColumna() { IrAlExtremo(Oeste) }
+procedure IrAlExtremo(dir)           { while (puedeMover(dir)) { Mover(dir) } }
+
+procedure PintarColumna(color)
+{-
+    PROPOSITO: pintar todas las celdas de la columna actual de color
+    PRECONDICION: ninguna
+    OBSERVACION: se estructura como un recorrido sobre las celdas 
+                 de la columna
+-}
+{
+  -- Iniciar Recorrido
+  CabezalAlTopeDeLaColumna()
+  while (puedeMover(Sur)) -- not fin Recorrido
+    {
+      -- Procesar Elemento
+      Poner(color)
+      -- Pasar al siguiente elemento
+      Mover(Sur)  
+    }
+  -- Procesar ultimo Elemento
+  Poner(color)
+  -- Finalizar (no hace nada)
+}
+
+procedure PintarTablero(color)
+{-
+    PROPOSITO: pintar todo el tabler de color
+    PRECONDICION: ninguna
+    OBSERVACION: se estructura como un recorrido sobre columnas
+     (esto quiere decir que los elementos son columnas, y por 
+      lo tanto procesar un elemento es pintar la columna!)
+-}
+{
+  -- Iniciar Recorrido
+  CabezalALaPrimeraColumna()
+  while (puedeMover(Este)) -- not fin Recorrido
+    {
+      -- Procesar Elemento
+      PintarColumna(color)
+      -- Pasar al siguiente elemento
+      Mover(Este)  
+    }
+  -- Procesar ultimo Elemento
+  PintarColumna(color)
+  -- Finalizar (no hace nada)
+}
+
+procedure Main()
+  {   PintarTablero(Verde)
+  }
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

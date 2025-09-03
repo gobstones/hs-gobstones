@@ -1,0 +1,129 @@
+
+
+
+function nroBolitasTotal()
+  {
+    return ( nroBolitas(Azul) + nroBolitas(Negro)
+           + nroBolitas(Rojo) + nroBolitas(Verde)
+           );
+  }
+
+
+procedure NegrasAlNorteConFunciones()
+{
+
+--  aDepositar := nroBolitasTotal()
+  -- se mueve a la celda lindante y deposita la cantidad pedida
+  Mover(Norte);
+  PonerN(nroBolitasTotal(), Negro);
+  -- vuelve a la celda original
+  Mover(Sur);
+
+}
+
+
+procedure PonerN(cantidad, color)
+{
+
+	repeatWith i in 1..cantidad
+	{
+	Poner(color);
+	};
+}
+
+
+function ejemploSimplificacion()
+{
+
+    return (nroBolitasTotal()+nroBolitasTotal());
+
+}
+function colorMaximoConCondicionales()
+  {
+    if (nroBolitas(Azul) > nroBolitas(Negro) &&
+         nroBolitas(Azul) > nroBolitas(Rojo) &&
+         nroBolitas(Azul) > nroBolitas(Verde))
+       { colorAPoner := Azul; }
+    else
+    {
+       if (nroBolitas(Negro) > nroBolitas(Rojo) &&
+           nroBolitas(Negro) > nroBolitas(Verde))
+         { colorAPoner := Negro; }
+       else
+       {
+         if (nroBolitas(Rojo) > nroBolitas(Verde))
+           { colorAPoner := Rojo; }
+         else
+        { colorAPoner := Verde; };
+       };
+  };
+  return (colorAPoner);
+}
+
+
+function test()
+{
+
+    return (nroBolitas(Rojo)+nroBolitas(Verde));
+
+}
+
+
+procedure CabezalAlTopeDeLaColumna()
+{
+
+   while (puedeMover(Norte))
+   { Mover(Norte); };
+
+}
+
+
+function verdesEnColumna()
+  {
+    CabezalAlTopeDeLaColumna(); -- para considerar todas las celdas
+    totalVerdes := nroBolitas(Verde);
+                --    la celda actual
+    while (puedeMover(Sur))
+      {
+        Mover(Sur);                       -- pasa a la siguiente
+        totalVerdes := totalVerdes +
+                       nroBolitas(Verde); -- y cuenta sus bolitas
+      };
+    PonerN(20,Negro);
+
+    return (totalVerdes);
+  }
+
+
+function colorMaximo()
+  {
+    colorAPoner := Verde;
+    nroMaximo := nroBolitas(Verde);
+    repeatWith c in Azul..Rojo
+      {
+        if (nroBolitas(c) > nroMaximo)
+          { 
+            
+            colorAPoner := c;
+            nroMaximo := nroBolitas(c);
+          };
+      };
+    return (colorAPoner);
+  }
+
+procedure Main()
+{
+  
+    IrAlOrigen();
+    PonerN(2,Verde);
+    PonerN(3,Rojo);
+    PonerN(5,Azul);
+    Mover(Norte);
+    Mover(Norte);
+    Mover(Norte);
+    Mover(Norte);
+   
+    resultado:=verdesEnColumna();
+    return (resultado);
+
+}

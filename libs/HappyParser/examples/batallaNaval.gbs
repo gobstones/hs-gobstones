@@ -1,0 +1,433 @@
+/* ******************************************** */
+-- Procedimientos y funciones auxiliares
+/* ******************************************** */
+
+
+procedure IrACoordenadasBN(x,y) 
+  {- 
+     OBJETIVO: 
+     * Mueve el cabezal a las coordenadas (x,y) relativas al origen de la parte de juego
+  -}
+{
+  IrAlOrigenBN();
+  MoverN(x,Este);
+  MoverN(y,Norte);
+}
+
+procedure IrAlOrigenBN()  
+  {- 
+     PRECONDICION: 
+     * Existe una unica celda con 5 bolitas verdes en el tablero. 
+  -}
+{  
+  BuscarCeldaConBolitas(5, Negro); 
+}
+
+procedure BuscarCeldaConBolitas(cantidad, color) 
+  {- 
+     OBJETIVO: 
+     * Busca una celda con cantidad bolitas de color color
+     * Barre el tablero entero, y se detiene en la primera celda con las propiedades mencionadas
+  -}
+{
+  IrAlOrigen();
+  while (not finDeRecorrido(Norte, Este) && nroBolitas(color) /= cantidad) {
+    PasarAlSiguiente(Norte, Este);
+  };
+}
+
+function finDeRecorrido(dir1, dir2) 
+{
+  return (not puedeMover(dir1) && not puedeMover(dir2));
+}
+
+procedure PasarAlSiguiente(dir1, dir2) 
+{
+  if(puedeMover(dir1)) {
+    Mover(dir1);
+  }
+  else {
+    Mover(dir2);
+    while(puedeMover(opuesto(dir1))) {Mover(opuesto(dir1));};
+  };
+} 
+
+procedure MoverN(cantidad, direccion) 
+{
+  repeatWith i in 1..cantidad { Mover(direccion); };
+}
+
+procedure PonerN(cantidad, color) 
+{
+  repeatWith i in 1..cantidad { Poner(color); };
+}
+
+procedure SacarN(cantidad, color) 
+{
+  repeatWith i in 1..cantidad { Sacar(color); };
+}
+
+procedure IrAlExtremo(dir)
+{
+     while (puedeMover(dir))
+       { Mover(dir); };
+}
+
+/* ******************************************** */
+-- Ejercicio 1
+/* ******************************************** */
+
+
+function decodificarCoordenadas() 
+  {- PRECONDICION: 
+         * La celda actual codifica una coordenada valida de la parte de juego del tablero
+  -}
+{
+  return (nroBolitas(Azul), nroBolitas(Verde));
+}
+
+function decodificarDireccion() 
+  {- PRECONDICION: 
+         * La celda actual codifica una direccion valida; para eso 
+           debe contener de una a cuatro bolitas verdes. 
+  -}
+{  
+  case (nroBolitas(Negro)) of
+    1 -> { direccion := Norte; }
+    2 -> { direccion := Este; }
+    3 -> { direccion := Sur; }
+    4 -> { direccion := Oeste; }
+    _ -> { BOOM("Error: imposible"); };
+
+  return (direccion);
+}
+
+function codificarDireccion(direccion) 
+{
+  case (direccion) of
+    Norte -> { cantidad := 1; }
+    Este  -> { cantidad := 2; }
+    Sur   -> { cantidad := 3; }
+    Oeste -> { cantidad := 4; }
+    _ -> { BOOM("Error: imposible"); };
+  
+  return(cantidad);
+}
+
+
+function decodificarBarco() 
+  {- 
+     OBJETIVO: 
+        Devuelve una 4-upla conteniendo la codificacion de un barco:
+        (tamanio, direccion, posicion coord x, posicion coord y)
+     PRECONDICION: 
+        La celda actual es una codificacion valida de un barco:
+          * Verdes: direccion (1..4)
+          * Rojas:  tamanio (>0)
+          * Azules y Negras: posicion (x,y)
+  -}
+{       
+  direccion := decodificarDireccion();
+  tamanio   := nroBolitas(Rojo);
+  (x,y)     := decodificarCoordenadas();
+  return (tamanio, direccion, x, y);
+}
+
+
+procedure RenderBarco(color) 
+  {- 
+     OBJETIVO: 
+        Dibujar el barco de acuerdo a la codificacion de la celda actual
+     PRECONDICION: 
+        * La celda actual codifica un barco valido. 
+        * El barco descripto en esa codificación cabe dentro del tablero.
+  -}
+{
+  (tamanio, direccion, x, y) := decodificarBarco();
+
+  IrACoordenadasBN(x,y);
+
+  -- renderizar la sección inicial (dos bolitas + direccion)
+  PonerN(2, color);
+  PonerN(codificarDireccion(direccion), Negro);
+  
+  -- renderizar las demás secciones (una bolita por seccion)
+  repeatWith i in 1..tamanio-1 
+     { Mover(direccion); Poner(color); };
+}
+
+
+
+
+/* ******************************************** */
+-- Ejercicio 2
+/* ******************************************** */
+
+function hayMasBarcos() 
+{
+  return (nroBolitas(Rojo) > 0);
+}
+
+procedure MarcarBarcoActual() 
+{
+  Mover(Este);  -- La columna al Este esta libre para hacer marcas
+  PonerN(6, Negro);
+  Mover(Oeste); -- Vuelco a la celda con la codificacion del barco.
+}
+
+procedure VolverABarcoActualYBorrarMarca()  
+  {- 
+       PRECONDICION: 
+       * Existe una unica celda con 6 bolitas verdes en el tablero. 
+  -}
+{  
+  -- Volver a la celda que tiene la marca del barco actual
+  BuscarCeldaConBolitas(6, Negro); 
+  
+  -- Sacar la marca
+  SacarN(6, Negro);
+  
+  -- Posicionarse en la columna de las codificaciones
+  Mover(Oeste);
+}
+
+
+procedure RenderBarcos(color) 
+  {- 
+      PRECONDICIONES:
+      * El cabezal se encuentra en el tope de la columna actual
+      * Las primeras N celdas (comenzando por el Norte) de la columna codifican barcos.
+      * Existe una celda en blanco que indica el fin da las codificaciones.
+  -}
+{
+    while(hayMasBarcos()) {
+     MarcarBarcoActual();
+     RenderBarco(color);
+     VolverABarcoActualYBorrarMarca();
+     Mover(Sur);
+    };
+}  
+
+
+
+/* ******************************************** */
+-- Ejercicio 3
+/* ******************************************** */
+
+function decodificarColorBarco()
+  {-
+    OBJETIVO: 
+      Devuelve el color del barco que se encuentra debajo del cabezal
+    PRECONDICION:
+      * El color debe ser azul o verde
+  -}
+{
+
+  if (hayBolitas(Azul)) 
+    { color := Azul; };
+  if (hayBolitas(Verde)) 
+    { color := Verde; };
+  return (color);
+}
+
+function estaHundido() 
+  {-
+    OBJETIVO: 
+      Devuelve un valor de verdad indicando si el barco cuya seccion inicial se ubica debajo del cabezal fue hundido.
+    PRECONDICION:
+      * El cabezal se ubica sobre la seccion inicial de un barco.
+  -}
+{
+  hundido   := hayBolitas(Rojo);
+  color     := decodificarColor();
+  direccion := decodificarDireccion();
+  
+  while (hundido && hayBolitas(color) && puedeMover(direccion)) {
+    Mover(direccion);
+    hundido := hundido && hayBolitas(Rojo);
+  };
+
+  return (hundido);
+}
+
+/* ******************************************** */
+-- Ejercicio 4
+/* ******************************************** */
+
+function esSeccionInicial(color) 
+{
+  return (nroBolitas(color) == 2);
+}
+
+function perdio(color) 
+  {-
+    OBJETIVO: 
+      Determina si el jugador que utiliza los barcos del color indicado perdio, 
+      es decir, todos sus barcos fueron hundidos
+  -}
+{
+  IrAlOrigenBN();
+  perdio := True;
+  
+  while(perdio && not finDeRecorrido(Norte, Este)) {
+    perdio := perdio && (not esSeccionInicial(color) || estaHundido());
+    PasarAlSiguiente(Norte, Oeste);
+  };
+  
+  return (perdio);
+}
+
+
+/* ******************************************** */
+-- Ejercicio 5
+/* ******************************************** */
+
+
+function oponente(color) 
+{
+  case (color) of 
+    Verde -> { oponente := Azul; } 
+    Azul  -> { oponente := Verde; }
+    _     -> { BOOM("Color de jugador inválido"); };
+  
+  return (oponente);
+}
+
+
+procedure Disparo(color) 
+{
+ 
+  -- Marcar disparo actual
+  PonerN(6, Negro);       
+
+  -- Leer la coordenada y ejecutar el disparo
+  (x,y) := decodificarCoordenadas();
+  IrACoordenadaBN(x,y);
+  
+  if (hayBolitas(color) && not hayBolitas(Rojo)) 
+    {
+      Poner(Rojo);
+    };
+  
+  -- Volver a la celda que tiene la marca del disparo actual, y eliminarla
+  BuscarCeldaConBolitas(6, Negro); 
+  SacarN(6, Negro);
+
+}
+
+
+/* ******************************************** */
+-- Ejercicio 6
+/* ******************************************** */
+
+
+procedure IrAlInicioDeLosBarcosJugador1()
+{
+	IrAlOrigen();
+ 	IrAlExtremo(Norte);
+}
+
+
+procedure IrAlInicioDeLosBarcosJugador2()
+{
+	IrAlOrigen();
+ 	IrAlExtremo(Norte);
+        MoverN(2,Este);
+}
+
+procedure IrAlInicioDeLosDisparos()
+{
+	IrAlOrigen();
+ 	IrAlExtremo(Norte);
+        MoverN(4,Este);
+}
+
+function hayMasDisparos() 
+{
+   hayDisparo1 := hayBolitas(Verde) || hayBolitas(Azul);
+   PasarAlSiguiente(Sur, Este);
+   hayDisparo2 := hayBolitas(Verde) || hayBolitas(Azul);
+   return (hayDisparo1 && hayDisparo2);
+}
+
+function simularBN() 
+{
+  -- Dibujar los barcos
+  IrAlInicioDeLosBarcosJugador1(); RenderBarcos(Azul);
+  IrAlInicioDeLosBarcosJugador2(); RenderBarcos(Verde);
+  
+  -- Ejecutar los disparos
+  IrAlInicioDeLosDisparos();
+  color   := Azul; -- comienza el Azul
+  fin     := False;
+  ganador := Negro;
+  
+  while(not perdio(Azul) && not perdio(Verde) && hayMasDisparos()) {
+    -- Procesar elemento
+    Disparo(Azul);
+    Disparo(Verde);
+    PasarAlSiguiente(Sur, Este);
+    };
+    
+  if (perdio(Azul) && not perdio(Verde))
+   { ganador := Azul; }
+   else
+   {  if (perdio(Verde) && not perdio(Azul))
+         { ganador := Verde; }
+         else
+         { ganador := Negro; };
+   };
+
+  return (ganador);
+}
+
+
+
+/* ******************************************** */
+-- Main
+/* ******************************************** */
+
+procedure CodificarBarco(x,y,dir,tamanho)
+{
+     PonerN(x,Azul);
+     PonerN(y,Verde);
+     PonerN(codificarDireccion(dir),Negro);
+     PonerN(tamanho,Rojo);
+
+}
+
+procedure PrepararTablero() 
+{
+  IrAlOrigen();
+  -- Codificar tres barcos del jugador 1
+  IrAlExtremo(Norte);
+  CodificarBarco(0,2,Norte,3);
+  Mover(Sur);
+  CodificarBarco(1,4,Sur,2);
+  Mover(Sur);
+  CodificarBarco(2,7,Sur,5);
+
+  -- Codificar tres barcos del jugador 2
+  IrAlExtremo(Norte);
+  MoverN(2,Este);
+  CodificarBarco(1,0,Este,3);
+  Mover(Sur);
+  CodificarBarco(4,2,Oeste,2);
+  Mover(Sur);
+  CodificarBarco(1,6,Este,4);
+
+  -- Marcar origen de la parte de juego
+  IrAlOrigen();
+  MoverN(6,Este);
+  PonerN(5,Negro);
+}
+
+procedure Main() 
+{
+  PrepararTablero();
+  IrAlOrigen();
+  IrAlExtremo(Norte);
+
+--  ganador = simularBN()
+--  return (ganador)
+}

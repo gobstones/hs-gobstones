@@ -1,0 +1,298 @@
+/* *************************************** */
+/* Funciones auxiliares                    */
+/* *************************************** */
+
+
+procedure IrAlExtremo(dir)
+{
+
+    if (puedeMover(dir))
+      { 
+         Mover(dir);
+	 IrAlExtremo(dir);
+      }
+
+}
+
+procedure MoverN(n,dir)
+{
+
+  repeatWith i in 1..n
+    { Mover(dir) }
+
+}
+
+procedure IrACoordenada(x,y)
+{
+
+   IrAlExtremo(Sur);
+   IrAlExtremo(Oeste);
+   MoverN(x,Este);
+   MoverN(y,Norte);
+
+}
+
+
+procedure Linea(color, dir, tamanho)
+{
+    
+    repeatWith i in 1..tamanho
+    {
+         Poner(color);
+         Mover(dir);
+    }
+
+}
+
+procedure Cuadrado(x,y,tamanho)
+{
+
+   IrACoordenada(x,y);
+   repeatWith d in Norte..Oeste
+   {
+     Linea(Verde,d,tamanho)
+   }
+
+}
+
+procedure IrAlExtremoCuadrado(dir)
+{
+
+    if (not hayBolitas(Verde)) 
+      { 
+        Mover(dir); 
+        IrAlExtremoCuadrado(dir);
+      } 
+      else 
+      { Mover(opuesto(dir)) }
+
+}
+
+function puedeMoverCuadrado(dir)
+{
+    
+    Mover(dir);
+    return (not hayBolitas(Verde));
+
+}
+
+/* *************************************** */
+/* Pintar un cuadrado como recorrido       */
+/* *************************************** */
+
+
+procedure PintarCuadradoPorCeldas()
+/*
+    PROPOSITO:
+    * pinta un cuadrado (delimitado por bolitas verdes) de color azul
+    PRECONDICION:
+    * Asume que el cabezal se encuentra en la region interna
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas del cuadrado, de Norte a Sur y de Este a Oeste
+    * el cabezal termina en la region interna
+*/
+{
+  --IniciarRecorrido()
+  IrAlExtremoCuadrado(Norte)
+  IrAlExtremoCuadrado(Este)
+ 
+ while (puedeMoverCuadrado(Oeste) || puedeMoverCuadrado(Sur)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    Poner(Azul)
+
+    -- PasarASiguienteElemento()
+    PasarASiguienteCeldaAPintar()
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  Poner(Azul)
+
+  -- FinalizarRecorrido()
+  -- No hace falta, pues no hay nada que finalizar
+}
+
+procedure PasarASiguienteCeldaAPintar()
+/*
+    PROPOSITO:
+    * se mueve a la siguiente celda del cuadrado en el recorrido por celdas
+    PRECONDICION:
+    * no se encuentra en la esquina inferior derecha (o sea, puede moverse o bien al Sur o bien al Oeste) del cuadrado
+*/
+{
+    if (puedeMoverCuadrado(Sur))
+      { Mover(Sur) }
+    else -- Si no se puede mover al Sur, entonces se puede mover al Oeste, por la precondicion!!
+      {
+        IrAlExtremoCuadrado(Norte) -- La siguiente al terminar una columna es la de mas al Norte!
+        Mover(Oeste)
+       }
+}
+
+
+
+
+
+procedure HallarRojoDentroDeCuadrado()
+/*
+    PROPOSITO:
+    PRECONDICION:
+    OBSERVACIONES:
+*/
+{
+  --IniciarRecorrido()
+  IrAlExtremoCuadrado(Norte)
+  IrAlExtremoCuadrado(Este)
+ 
+ while (not hayBolitas(Rojo)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    -- Nada
+
+    -- PasarASiguienteElemento()
+    PasarASiguienteCeldaAPintar()
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  -- Nada
+
+  -- FinalizarRecorrido()
+  -- No hace falta, pues no hay nada que finalizar
+}
+
+
+/* ***************************************   */
+/* Pintar todos los cuadrados como recorrido */
+/* ***************************************   */
+
+procedure PintarCuadradosDelTablero()
+/*
+    PROPOSITO:
+    * pinta el tablero con bolitas negras
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas del tabler, de Norte a Sur y de Este a Oeste
+    * no importa donde comienza el cabezal, ni donde termina
+*/
+{
+  --  IniciarRecorrido()
+  IrAlExtremo(Norte)
+  IrAlExtremo(Este)
+ 
+ while (puedeMover(Oeste) || puedeMover(Sur)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    if (hayBolitas(Rojo))
+       { 
+         PintarCuadradoPorCeldas();
+       }
+
+    -- PasarASiguienteElemento()
+    PasarASiguienteCeldaAPintarB()
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  -- No hace falta: por que?
+
+  -- FinalizarRecorrido()
+  -- No hace falta, pues no hay nada que finalizar
+}
+
+procedure PasarASiguienteCeldaAPintarB()
+/*
+    PROPOSITO:
+    * se mueve a la siguiente celda del tablero en el recorrido por celdas
+    PRECONDICION:
+    * no se encuentra en la esquina inferior derecha (o sea, puede moverse o bien al Sur o bien al Oeste)
+*/
+{
+    if (puedeMover(Sur))
+      { Mover(Sur) }
+    else -- Si no se puede mover al Sur, entonces se puede mover al Oeste, por la precondicion!!
+      {
+        IrAlExtremo(Norte) -- La siguiente al terminar una columna es la de mas al Norte!
+        Mover(Oeste)
+       }
+}
+
+/* *************************************** */
+/* Verificar si el cuadrado esta pintado de Azul                 */
+/* *************************************** */
+
+
+
+function estaPintadoCuadrado()
+/*
+    PROPOSITO:
+    * pinta un cuadrado (delimitado por bolitas verdes) de color azul
+    PRECONDICION:
+    * Asume que el cabezal se encuentra en la region interna
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas del cuadrado, de Norte a Sur y de Este a Oeste
+    * el cabezal termina en la region interna
+*/
+{
+  pintado := True;
+
+  --IniciarRecorrido()
+  IrAlExtremoCuadrado(Norte)
+  IrAlExtremoCuadrado(Este)
+ 
+ while (puedeMoverCuadrado(Oeste) || puedeMoverCuadrado(Sur)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    pintado := pintado && hayBolitas(Azul);
+
+    -- PasarASiguienteElemento()
+    PasarASiguienteCeldaAPintar()
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  pintado := pintado && hayBolitas(Azul)
+
+  -- FinalizarRecorrido()
+  -- No hace falta, pues no hay nada que finalizar
+  return (pintado);
+}
+
+/* *************************************** */
+/* Dos tableros de ejemplo                 */
+/* *************************************** */
+
+
+procedure TableroEjemplo1()
+{
+
+   Cuadrado(0,4,3)
+   Mover(Este);Mover(Norte);Poner(Rojo);
+   Cuadrado(1,0,2)
+   Mover(Este);Mover(Norte);Poner(Rojo);
+   Cuadrado(4,2,4)
+   MoverN(2,Este);Mover(Norte);Poner(Rojo);
+
+}
+
+procedure TableroEjemplo2()
+{
+
+   Cuadrado(2,5,3)
+   MoverN(2,Este);Mover(Norte);Poner(Rojo);
+   Cuadrado(3,0,3)
+   MoverN(1,Este);Mover(Norte);Poner(Rojo);
+   
+}
+
+/* *************************************** */
+/* Main                                    */
+/* *************************************** */
+
+procedure Main()
+{
+--     TableroEjemplo2();
+--     PintarCuadradosDelTablero()
+      Cuadrado(3,0,3)
+      MoverN(1,Este);Mover(Norte);Poner(Rojo)
+      PintarCuadradoPorCeldas()
+      Sacar(Azul)
+      result := estaPintadoCuadrado();
+      return (result);
+}

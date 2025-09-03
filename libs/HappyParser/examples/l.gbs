@@ -1,0 +1,102 @@
+procedure PintarLaberinto(x,y)
+{
+	IniciarRecorrido ();
+	azules2 := nroBolitas(Azul);
+        ProcesarElemento();
+	while (not finDeLaberinto() ) 
+        {
+	  PasarAlSiguienteElemento();
+          azules2 := azules2 + nroBolitas(Azul);
+	  ProcesarElemento();
+        };
+}
+
+{-
+un
+
+comentario
+
+largo
+-}
+
+procedure IniciarRecorrido () 
+/*
+un
+
+comentario
+
+largo
+*/
+{
+    IrAlOrigen(); 
+    while (not nroBolitas(Verde)==1)
+	{  
+	   PasarASiguienteCelda();
+        };
+}
+
+procedure PasarASiguienteCelda()
+{
+
+    if (puedeMover(Norte))
+     { Mover(Norte); }
+    else
+     { if (puedeMover(Este))
+         { Mover(Este);
+           IrAlExtemo(Sur);
+         };
+     };	
+}
+
+      
+procedure ProcesarElemento()
+{
+	Poner(Negro);
+}
+
+function finDeLaberinto()
+{   
+	return (nroBolitas (Verde)==2);
+}
+
+procedure PasarAlSiguienteElemento()
+{
+        direccionAMover := Norte;
+	repeatWith dir in Norte..Oeste 
+	{	
+		if (puedeMover (dir))
+		{
+                  Mover (dir);
+		  if (hayBolitas (Rojo) && not (hayBolitas (Negro) ) ) 
+			{
+			 direccionAMover:= dir; 
+			};
+	          Mover (opuesto(dir));
+		};
+	};	
+    Mover (direccionAMover);
+}
+
+procedure Main ()
+
+{
+ IrAlOrigen();
+ Poner (Verde); Poner (Rojo);
+ Mover (Norte); Poner (Rojo);
+ Mover (Norte); Poner (Rojo);
+ Mover (Norte); Poner (Rojo);
+ Mover (Este); Poner (Rojo);
+ Mover (Este); Poner (Rojo);
+ Mover (Sur); Poner (Rojo);
+ Mover (Sur); Poner (Rojo);
+ Mover (Este); Poner (Rojo);
+ Mover (Este); Poner (Rojo);
+ Mover (Norte); Poner (Rojo);
+ Mover (Norte); Poner (Rojo);
+ Mover (Norte); Poner (Rojo);
+ Mover (Norte); Poner (Rojo);
+ Mover (Oeste); Poner (Rojo);
+ Mover (Oeste); Poner (Verde); Poner (Verde);
+ PintarLaberinto();
+}
+

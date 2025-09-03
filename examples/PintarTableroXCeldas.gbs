@@ -1,0 +1,50 @@
+procedure IrAlExtremo(dir)           { while (puedeMover(dir)) { Mover(dir) } }
+
+procedure PintarTableroPorCeldas(color)
+{-
+    PROPOSITO: pintar todo el tablero de color
+    PRECONDICION: ninguna
+    OBSERVACION: se estructura como un recorrido sobre las celdas 
+                 del tablero. Lo complejo es determinar el orden entre
+                 las celdas!
+-}
+{
+  -- Iniciar Recorrido
+  IrAlOrigen()
+  while (not esUltimaCelda()) -- not fin Recorrido
+    {
+      -- Procesar Elemento
+      Poner(color)
+      -- Pasar al siguiente elemento
+      PasarAlSiguiente()
+    }
+  -- Procesar ultimo Elemento
+  Poner(color)
+  -- Finalizar (no hace nada)
+}
+
+function esUltimaCelda()
+  { return (not puedeMover(Norte) && not puedeMover(Este)) }
+
+procedure PasarAlSiguiente()
+  {
+    if (puedeMover(Norte))
+       { Mover(Norte) }
+    else
+       { IrAlExtremo(Sur); Mover(Este) }
+  }
+
+procedure Main()
+  {   PintarTablero(Verde)
+  }
+    
+
+
+
+
+
+
+
+
+
+

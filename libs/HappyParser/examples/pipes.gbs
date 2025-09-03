@@ -1,0 +1,273 @@
+procedure MoverN(dir,n) { repeatWith i in 1..n { Mover(dir); }; }
+procedure PonerN(color,n) { repeatWith i in 1..n { Poner(color); }; }
+procedure IrAlExtremo(dir) { while (puedeMover(dir)) { Mover(dir); };}
+
+
+-- ********************************************** 
+
+-- ProcesarPieza 
+
+-- ********************************************** 
+
+function hayPieza()
+{
+
+	return (hayBolitas(Azul))
+}
+
+procedure RepararPieza(dir,extension)
+{
+	CodificarPieza(dir,extension);
+	repeatWith i in 1..extension
+	{ Poner(Verde); Mover(dir); };
+
+	repeatWith i in 1..extension
+	{ Mover(-dir); };
+
+}
+
+procedure CodificarPieza(dir, tamanho)
+{
+	PonerN(Negro,tamanho);
+
+	case (dir) of
+	  Norte -> { PonerN(Azul,1); }
+	  Este -> { PonerN(Azul,2); };
+	  Sur -> { PonerN(Azul,3); };
+	  Oeste -> { PonerN(Azul,4); }
+	  _     -> { BOOM("error en codificarPieza"); };
+	
+}
+
+procedure ProcesarPieza()
+{
+	
+        if (not hayPieza())
+           {
+               (dir,extension) := inferirPiezaFaltante();
+               RepararPieza(dir,extension);
+           };
+
+}
+
+-- ********************************************** 
+
+-- AvanzarASiguientePieza 
+
+-- ********************************************** 
+
+
+function decodificarPieza()
+{-
+	PROPOSITO: Decodifica una pieza siguiendo el esquema:
+	            1 azul -> Norte, 2 azul -> Este, ...
+		    negras -> extension
+-}
+{
+	
+	case (nroBolitas(Azul)) of
+	  1 -> { dir := Norte; }
+	  2 -> { dir := Este; }
+	  3 -> { dir := Sur; }
+	  4 -> { dir := Oeste; }
+	  _     -> { BOOM("error en decodificarPieza"); };
+
+	return (dir,nroBolitas(Negro));
+}
+
+procedure AvanzarASiguientePieza()
+{
+
+	(dir,extension) := decodificarPieza();
+	MoverN(dir,extension);
+
+}
+
+function finDeTuberia()
+{
+	return (nroBolitas(Rojo)==2)
+}
+
+
+-- ********************************************** 
+
+-- inferirPiezaFaltante 
+
+-- ********************************************** 
+
+function hayBolitasDeAlgunColor()
+{
+	
+	return (hayBolitas(Rojo) || hayBolitas(Verde) || hayBolitas(Azul) ||hayBolitas(Negro))
+
+}
+
+function hayPiezaEnDireccion(dir)
+{
+
+	while (not hayBolitasDeAlgunColor() && puedeMover(dir))
+	{ Mover(dir); };
+
+ 	return (hayPieza() || finDeTuberia());
+
+}
+
+function tamanhoPiezaFaltante(dir)
+{
+	tamanho := 0;
+	while (not hayBolitasDeAlgunColor())
+	{ Mover(dir);
+	  tamanho := tamanho + 1;
+	};
+	return (tamanho);
+
+}
+
+function inferirPiezaFaltante()
+{-
+	PROPOSITO: 
+-}
+{
+	repeatWith dir in minDir()..maxDir()
+	{
+	   if (hayPiezaEnDireccion(dir))
+	     { direccion := dir ;
+	       tamanho   := tamanhoPiezaFaltante(dir) ;
+	     };
+
+	};
+
+	return (direccion,tamanho);
+}
+
+-- ********************************************** 
+
+-- IniciarRecorrido 
+
+-- ********************************************** 
+
+procedure IniciarRecorrido()
+{
+	IrAlOrigen();
+	while (not (nroBolitas(Rojo)==1))
+	{
+	    AvanzarASiguienteCelda();
+	};
+}
+
+procedure AvanzarASiguienteCelda()
+{
+
+	if (puedeMover(Norte))
+	{ Mover(Norte); }
+	else
+	{ Mover(Este);
+	  IrAlExtremo(Sur);
+ 	};
+
+}
+
+-- ********************************************** 
+
+-- RepararPieza 
+
+-- ********************************************** 
+
+
+procedure RepararTuberia()
+{
+
+       IniciarRecorrido();
+       ProcesarPieza();
+
+       while (not finDeTuberia())
+       {
+          ProcesarPieza();
+          AvanzarASiguientePieza();
+
+       };
+}
+
+procedure CodificarPieza(dir, tamanho)
+{
+	PonerN(Negro,tamanho);
+
+	case (dir) of
+	  Norte -> { PonerN(Azul,1); }
+	  Este -> { PonerN(Azul,2); }
+	  Sur -> { PonerN(Azul,3); }
+	  Oeste -> { PonerN(Azul,4); }
+	  _     -> { BOOM("error en codificarPieza"); };
+	
+}
+
+procedure PonerPiezaYMover(dir,tamanho)
+{
+
+	CodificarPieza(dir,tamanho);
+
+	repeatWith i in 1..tamanho
+	{
+	   Poner(Verde); Mover(dir);
+	};
+
+}
+
+procedure TableroEjemplo1()
+{
+
+	IrAlOrigen();
+	Mover(Norte);Mover(Este);
+	Mover(Este); Poner(Rojo);
+	PonerPiezaYMover(Este, 2);
+	PonerPiezaYMover(Este, 2);
+	PonerPiezaYMover(Norte, 3);
+	PonerPiezaYMover(Norte, 2);
+	PonerPiezaYMover(Oeste, 3);
+	PonerPiezaYMover(Sur, 3);
+	PonerN(Rojo,2);
+
+}
+
+procedure TableroEjemplo2()
+{
+
+	IrAlOrigen();
+	Mover(Norte);Mover(Este);
+	Mover(Este); Poner(Rojo);
+	PonerPiezaYMover(Este, 2);
+	PonerPiezaYMover(Este, 2);
+	PonerPiezaYMover(Norte, 3);
+	PonerPiezaYMover(Norte, 2);
+ 	MoverN(Oeste,3);
+	--PonerPiezaYMover(Oeste, 3);
+	PonerPiezaYMover(Sur, 3);
+	PonerN(Rojo,2);	      
+
+}
+
+procedure TableroEjemplo3()
+{
+
+	IrAlOrigen();
+	Mover(Norte);Mover(Este);
+	Mover(Este); Poner(Rojo);
+	PonerPiezaYMover(Este, 2);
+	PonerPiezaYMover(Este, 2);
+	PonerPiezaYMover(Norte, 3);
+	PonerPiezaYMover(Norte, 2);
+	PonerPiezaYMover(Oeste, 3);
+	MoverN(Sur,3);
+	--PonerPiezaYMover(Sur, 3)
+	PonerN(Rojo,2);
+
+}
+
+procedure Main()
+{
+
+	TableroEjemplo1();
+ 
+
+	RepararTuberia();	
+}

@@ -1,0 +1,230 @@
+
+
+/* ************************************ */
+/* Estructura general de un recorrido   */
+/* ************************************ */
+
+procedure Recorrido()
+/*
+    PROPOSITO:
+    * procesar una serie de elementos
+    OBSERVACIONES:
+    * cuando se indica el fin del recorrido, todavía queda un elemento por procesar*/
+{
+  IniciarRecorrido()
+  while (not finRecorrido())
+  {
+     ProcesarElemento()
+     PasarASiguienteElemento()
+  }
+  ProcesarUltimoElemento()
+  FinalizarRecorrido()
+}
+
+/* ************************************ */
+
+
+
+/* ************************************ */
+/* Pintar fila usando recorridos        */
+/* ************************************ */
+
+procedure IrAlExtremo(dir)
+{
+
+    if (puedeMover(dir))
+      { 
+         Mover(dir);
+	 IrAlExtremo(dir);
+      }
+
+}
+
+/*
+procedure PintarFila()
+
+    PROPOSITO:
+    * pinta una fila con bolitas negras
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas de la fila, de Oeste a Este
+    * no importa donde comienza el cabezal, ni donde termina
+
+{
+  IniciarRecorridoDePintarFila()
+  while (not finRecorridoDePintarFila())
+  {
+     ProcesarElementoDePintarFila()
+     PasarASiguienteElementoDePintarFila()
+  }
+  --  ProcesarUltimoElementoDePintarFila(), que es exactamente
+  ProcesarElementoDePintarFila()
+  FinalizarRecorridoDePintarFila()
+}
+
+procedure IniciarRecorridoDePintarFila()
+{ IrAlExtremo(Oeste) }
+
+procedure ProcesarElementoDePintarFila()
+{ Poner(Negro) }
+
+procedure PasarASiguienteElementoDePintarFila()
+{ Mover(Este) }
+
+procedure FinalizarRecorridoDePintarFila()
+{ Skip } -- No hay nada que hacer al finalizar!
+
+function finRecorridoDePintarFila()
+{ return (puedeMover(Este)) }
+*/
+
+
+procedure PintarFila()
+/*
+    PROPOSITO:
+    * pinta una fila con bolitas negras
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas de la fila, de Oeste a Este
+    * no importa donde comienza el cabezal, ni donde termina
+    * las subtareas del recorrido se indican con comentarios, pues se reemplazan por
+      el codigo correspondiente para cada una
+*/
+{
+  --  IniciarRecorrido()
+  IrAlExtremo(Oeste)
+ 
+ while (puedeMover(Este)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    Poner(Negro)
+
+    -- PasarASiguienteElemento()
+    Mover(Este)
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  Poner(Negro)
+
+  -- FinalizarRecorrido()
+  -- No hace falta, pues no hay nada que finalizar
+}
+
+
+/* ********************************************* */
+
+
+procedure PintarTablero()
+/*
+    PROPOSITO:
+    * pinta el tablero con bolitas negras
+    OBSERVACIONES:
+    * es un recorrido sobre las filas del tablero, de Norte a Sur
+    * no importa donde comienza el cabezal, ni donde termina
+    * las subtareas del recorrido se indican con comentarios, pues se reemplazan por
+      el codigo correspondiente para cada una
+*/
+{
+  --  IniciarRecorrido()
+  IrAlExtremo(Norte)
+ 
+ while (puedeMover(Sur)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    PintarFila()
+
+    -- PasarASiguienteElemento()
+    Mover(Sur)
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  PintarFila()
+
+  -- FinalizarRecorrido()
+  -- No hace falta, pues no hay nada que finalizar
+}
+
+/* ********************************************* */
+
+procedure PintarTableroPorCeldas()
+/*
+    PROPOSITO:
+    * pinta el tablero con bolitas negras
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas del tabler, de Norte a Sur y de Este a Oeste
+    * no importa donde comienza el cabezal, ni donde termina
+*/
+{
+  --  IniciarRecorrido()
+  IrAlExtremo(Norte)
+  IrAlExtremo(Este)
+ 
+ while (puedeMover(Oeste) || puedeMover(Sur)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    Poner(Negro)
+
+    -- PasarASiguienteElemento()
+    PasarASiguienteCeldaAPintar()
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  Poner(Negro)
+
+  -- FinalizarRecorrido()
+  -- No hace falta, pues no hay nada que finalizar
+}
+
+procedure PasarASiguienteCeldaAPintar()
+/*
+    PROPOSITO:
+    * se mueve a la siguiente celda del tablero en el recorrido por celdas
+    PRECONDICION:
+    * no se encuentra en la esquina inferior derecha (o sea, puede moverse o bien al Sur o bien al Oeste)
+*/
+{
+    if (puedeMover(Sur))
+      { Mover(Sur) }
+    else -- Si no se puede mover al Sur, entonces se puede mover al Oeste, por la precondicion!!
+      {
+        IrAlExtremo(Norte) -- La siguiente al terminar una columna es la de mas al Norte!
+        Mover(Oeste)
+       }
+}
+
+
+
+/* ************************************************* */
+
+function contaBolitasDeLaFilaActual()
+/*
+    PROPOSITO:
+    * contar el total de bolitas de la fila actual
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas de la fila, de Oeste a Este
+*/
+{
+  --  IniciarRecorrido()
+  IrAlExtremo(Oeste)
+  totalBolitas := 0  -- Al principio no se vio ninguna bolita
+ 
+ while (puedeMover(Este)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    totalBolitas := totalBolitas + nroTotalBolitas()
+
+    -- PasarASiguienteElemento()
+    Mover(Este)
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  totalBolitas := totalBolitas + nroTotalBolitas()
+
+  -- FinalizarRecorrido()
+  return (totalBolitas)
+}
+
+procedure Main()
+{
+
+    PintarTablero()
+
+}

@@ -1,0 +1,9 @@
+procedure Main() 
+ { 
+   VaciarTablero()
+   IrAlOrigen()
+   Poner(Negro); Mover(Norte)
+   Poner(Negro); Mover(Este)
+   Poner(Negro); Mover(Sur)
+   Poner(Negro); Mover(Oeste)
+ }

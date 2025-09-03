@@ -1,0 +1,101 @@
+function sinVerdesAlEste()
+-- retorna falso si encuentra una bolita azul en la celda 
+--lindante al este de una celda que tiene bolita azul
+{
+valorFila:=recorrerLinea()
+cumple:=valorFila
+lacondicion:=false
+IrAlOrigen()
+	while(cumple == true)
+	{
+		lacondicion:=true
+		PasarAlSiguiente()
+	}
+	return(lacondicion)
+}
+-----------------------------------------------
+function recorrerLinea()
+-- recorre la fila y retorna true si no hay ninguna celda
+-- verdes que tenga en su lindante al este bolita azul
+{
+IrAlExtremoSur()
+valorCelda:= valorActual()
+cumple:= valorFila
+lacondicion:=false
+	while(cumple ==true && puedeMover(Norte))
+	{
+		PasarSigCelda()
+		lacondicion:=true
+
+	}
+	return(lacondicion)
+}
+-------------------------------------------------
+function valorActual()
+-- verifica si la celda actuual tiene verde, 
+--y si tiene verifica si linda una celda con bolitas 
+--azules y retorna flase si esto pasa
+/				{
+					elResultado:= true
+					if (hayBolitas(Verde))
+					{
+						Mover(Este)
+						if(hayBolitas(Azul))
+						{
+							elResultado(false)
+						}
+					}
+					return(elResultado)
+				}
+/*				
+{
+	elResultado:=true
+	if (hayBolitas(Verde))
+	{
+		Mover(Este)
+		if(hayBolitas(Azul))
+		{
+			elResultado:=false
+		}
+	}
+	return(elResultado)
+}
+*/
+----------------------------------------------
+procedure PasarSigCelda()
+{
+	while(puedeMover(Norte))
+	{
+		Mover(Norte)
+	}
+}
+---------------------------------------------
+procedure IrAlExtremoSur()
+{
+	while(puedeMover(Sur))
+	{
+		Mover(Sur)
+	}
+}
+--------------------------------------------------------
+procedure MoveralSiguiente()
+{
+	while(puedeMover(Este))
+	{
+		Mover(Este)
+	}
+}}
+
+	return(cumple)
+}
+
+
+
+
+
+
+
+
+
+
+

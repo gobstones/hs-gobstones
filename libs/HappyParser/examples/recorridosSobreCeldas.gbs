@@ -1,0 +1,138 @@
+
+
+/* ************************************ */
+/* Estructura general de un recorrido   */
+/* ************************************ */
+
+/* procedure Recorrido()
+
+    PROPOSITO:
+    * procesar una serie de elementos
+    OBSERVACIONES:
+    * cuando se indica el fin del recorrido, todavía queda un elemento por procesar
+{
+  IniciarRecorrido()
+  while (not finRecorrido())
+  {
+     ProcesarElemento()
+     PasarASiguienteElemento()
+  }
+  ProcesarUltimoElemento()
+  FinalizarRecorrido()
+}
+
+*/
+
+/* ************************************ */
+
+
+
+procedure IrAlExtremo(dir)
+{
+
+    if (puedeMover(dir))
+      { 
+         Mover(dir);
+	 IrAlExtremo(dir);
+      }
+
+}
+
+
+procedure PonerN(n,color)
+{
+
+  repeatWith i in 1..n
+    { Poner(color) }
+
+}
+
+
+/* ********************************************* */
+
+procedure EnumerarCeldas()
+/*
+    PROPOSITO:
+    * pinta el tablero con bolitas negras
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas del tabler, de Norte a Sur y de Este a Oeste
+    * no importa donde comienza el cabezal, ni donde termina
+*/
+{
+  --  IniciarRecorrido()
+  IrAlExtremo(Sur)
+  IrAlExtremo(Oeste)
+  contador:=1
+ 
+ while (puedeMover(Este) || puedeMover(Norte)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    PonerN(contador,Azul)
+
+    -- PasarASiguienteElemento()
+    PasarASiguienteCeldaAPintar()
+    contador := contador +1
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+    PonerN(contador,Azul)
+
+  -- FinalizarRecorrido()
+  -- No hace falta, pues no hay nada que finalizar
+}
+
+procedure PasarASiguienteCeldaAPintar()
+/*
+    PROPOSITO:
+    * se mueve a la siguiente celda del tablero en el recorrido por celdas
+    PRECONDICION:
+    * no se encuentra en la esquina inferior derecha (o sea, puede moverse o bien al Sur o bien al Oeste)
+*/
+{
+    if (puedeMover(Norte))
+      { Mover(Norte) }
+    else -- Si no se puede mover al Sur, entonces se puede mover al Oeste, por la precondicion!!
+      {
+        IrAlExtremo(Sur) -- La siguiente al terminar una columna es la de mas al Norte!
+        Mover(Este)
+       }
+}
+
+
+
+/* ************************************************* */
+
+function contaBolitasDeLaFilaActual()
+/*
+    PROPOSITO:
+    * contar el total de bolitas de la fila actual
+    OBSERVACIONES:
+    * es un recorrido sobre las celdas de la fila, de Oeste a Este
+*/
+{
+  --  IniciarRecorrido()
+  IrAlExtremo(Oeste)
+  totalBolitas := 0  -- Al principio no se vio ninguna bolita
+ 
+ while (puedeMover(Este)) -- while (not finRecorrido())
+  {
+    --  ProcesarElemento()
+    totalBolitas := totalBolitas + nroTotalBolitas()
+
+    -- PasarASiguienteElemento()
+    Mover(Este)
+  }
+  -- ProcesarUltimoElemento(), que es exactamente
+  -- ProcesarElemento()
+  totalBolitas := totalBolitas + nroTotalBolitas()
+
+  -- FinalizarRecorrido()
+  return (totalBolitas)
+}
+
+procedure Main()
+{
+
+    EnumerarCeldas()
+
+}

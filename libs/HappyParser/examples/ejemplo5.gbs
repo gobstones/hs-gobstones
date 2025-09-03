@@ -1,0 +1,46 @@
+
+procedure PintarCilindricoHacia(dir,n)
+{
+        repeatWith i in 1..n
+	{
+	   MoverCilindrico(dir);
+	   Poner(Verde);
+	}
+}
+
+procedure MoverCilindrico(dir)
+{
+	if (puedeMover(dir))
+	{
+	    Mover(dir);
+ 	}
+	else
+        {
+	    IrAlExtremo(opuesto(dir));
+        }
+}
+
+procedure IrAlExtremo(dir)
+{
+
+    if (puedeMover(dir))
+      { 
+         Mover(dir);
+	 IrAlExtremo(dir);
+      }
+
+}
+
+procedure PonerN(c,n)
+{
+	repeatWith i in 1..n
+	{
+		Poner(c)
+	}
+}
+
+procedure Main ()
+{
+	IrAlOrigen();
+	PintarCilindricoHacia(Norte,10);
+}

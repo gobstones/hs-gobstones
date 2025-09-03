@@ -1,0 +1,98 @@
+
+
+
+procedure DibujarSegmento(dir, tamanho, color)
+{
+
+    repeatWith i in 1..(tamanho-1)
+    {
+      Poner(color);
+      Mover(dir);
+    }
+
+}
+
+procedure DibujarRectangulo(ancho, alto, color)
+{
+
+     DibujarSegmento(Norte,alto,color);
+     DibujarSegmento(Este,ancho,color);
+     DibujarSegmento(Sur,alto,color);
+     DibujarSegmento(Oeste,ancho,color);
+
+}
+
+
+procedure IrAlExtremoRectangulo(dir, color)
+{
+
+    while (not hayBolitas(color))
+    {
+       Mover(dir);
+    }
+    Mover(opuesto(dir));
+}
+
+procedure IrAlOrigenRectangulo(color)
+{
+
+     IrAlExtremoRectangulo(Sur,color);
+     IrAlExtremoRectangulo(Oeste,color);
+
+}
+
+function enLimiteRectangulo(dir, color)
+{
+
+    Mover(dir);
+    return (hayBolitas(color));
+}
+
+function finalDelRecorrido(color)
+{
+
+   return (enLimiteRectangulo(Norte,color) && enLimiteRectangulo(Este,color));
+   
+}
+
+procedure AvanzarASiguienteCelda(color)
+{
+
+    Mover(Norte);
+    if (hayBolitas(color))
+      {
+        Mover(Este);
+        Mover(Sur);
+        IrAlExtremoRectangulo(Sur,color);
+      }
+
+}
+
+procedure PintarRectangulo(colorRect, colorAPintar)
+{
+
+
+   while (not finalDelRecorrido(colorRect))
+   {
+   
+      Poner(colorAPintar);
+      AvanzarASiguienteCelda(colorRect);
+   }
+
+   Poner(colorAPintar);
+
+}
+
+procedure Main()
+{
+
+    IrAlOrigen();
+    DibujarRectangulo(8,6,Verde);
+    Mover(Norte);
+    Mover(Norte);
+    Mover(Norte);
+    Mover(Este);
+    Mover(Este);
+    IrAlOrigenRectangulo(Verde);
+    PintarRectangulo(Verde,Rojo);
+}
